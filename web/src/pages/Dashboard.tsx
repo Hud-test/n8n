@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { money, type Stats, useApi } from '../api';
+import { RevenueChart } from '../RevenueChart';
 
 export function Dashboard() {
   const { data, error, reload } = useApi<Stats>('/stats');
@@ -21,6 +22,7 @@ export function Dashboard() {
           <div className="card" key={s.status}><p className="muted status">{s.status}</p><strong className="big">{s.count}</strong></div>
         ))}
       </div>
+      <RevenueChart />
       <h2>Best sellers</h2>
       {data.topProducts.length === 0 && <p>Nothing sold yet.</p>}
       {data.topProducts.map((p) => (

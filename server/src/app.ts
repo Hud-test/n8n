@@ -225,6 +225,23 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
     res.json({ ...totals, byStatus, topProducts });
   });
 
+  app.get('/api/stats/daily', (req, res) => {
+    const days = Number(req.query.days ?? 14);
+    if (!Number.isInteger(days) || days < 1 || days > 90) throw new HttpError(400, 'days must be from 1 to 90');
+    const today = Date.now();
+    const dates = Array.from({ length: days }, (_, i) =>
+      new Date(today - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10),
+    );
+    const rows = db
+      .prepare(
+        `SELECT substr(created_at, 1, 10) AS date, count(*) AS orders, sum(total_cents) AS revenue_cents
+         FROM orders WHERE status != 'cancelled' AND created_at >= ? GROUP BY date`,
+      )
+      .all(dates[0]);
+    const byDate = new Map(rows.map((row) => [row.date, row]));
+    res.json(dates.map((date) => byDate.get(date) ?? { date, orders: 0, revenue_cents: 0 }));
+  });
+
   // These two endpoints are slow and broken on purpose, to give developer tools something to find.
   app.get('/api/lab/slow', async (req, res) => {
     const ms = Math.min(Math.max(Number(req.query.ms) || 1000, 0), 5000);
