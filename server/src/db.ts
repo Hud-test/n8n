@@ -58,5 +58,19 @@ export function openDb(path: string) {
     );
     for (const product of PRODUCTS) insert.run(...product);
   }
+  addDiscounts(db);
   return db;
+}
+
+/** Adds discount codes. It also upgrades databases that were made before discounts existed. */
+function addDiscounts(db: DatabaseSync) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS discounts (code TEXT PRIMARY KEY, percent INTEGER NOT NULL);
+    INSERT OR IGNORE INTO discounts VALUES ('WELCOME10', 10), ('SUMMER25', 25);
+  `);
+  const columns = db.prepare('PRAGMA table_info(orders)').all().map((column) => column.name);
+  if (!columns.includes('discount_code')) db.exec('ALTER TABLE orders ADD COLUMN discount_code TEXT');
+  if (!columns.includes('discount_cents')) {
+    db.exec('ALTER TABLE orders ADD COLUMN discount_cents INTEGER NOT NULL DEFAULT 0');
+  }
 }

@@ -4,10 +4,13 @@ import { api, money, type Order, type Product, useApi } from '../api';
 
 export type CartItems = Record<string, number>;
 interface Props { cart: CartItems; setQuantity: (id: number, quantity: number) => void; clear: () => void }
+interface Discount { code: string; percent: number }
 
 export function Cart({ cart, setQuantity, clear }: Props) {
   const { data: products, error: loadError } = useApi<Product[]>('/products');
   const [customer, setCustomer] = useState('');
+  const [code, setCode] = useState('');
+  const [discount, setDiscount] = useState<Discount>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
@@ -17,6 +20,19 @@ export function Cart({ cart, setQuantity, clear }: Props) {
   const lines = products.filter((p) => cart[p.id]);
   if (lines.length === 0) return <><h1>Cart</h1><p>Your cart is empty. <Link to="/">See the products</Link></p></>;
   const total = lines.reduce((sum, p) => sum + p.price_cents * cart[p.id], 0);
+  const discountCents = Math.round((total * (discount?.percent ?? 0)) / 100);
+
+  async function applyCode(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    try {
+      setDiscount(await api<Discount>(`/discounts/${encodeURIComponent(code.trim())}`));
+      setCode('');
+    } catch (e) {
+      setDiscount(undefined);
+      setError((e as Error).message);
+    }
+  }
 
   async function placeOrder(event: FormEvent) {
     event.preventDefault();
@@ -24,7 +40,7 @@ export function Cart({ cart, setQuantity, clear }: Props) {
     setError('');
     try {
       const items = lines.map((p) => ({ productId: p.id, quantity: cart[p.id] }));
-      await api<Order>('/orders', 'POST', { customer, items });
+      await api<Order>('/orders', 'POST', { customer, items, discountCode: discount?.code });
       clear();
       navigate('/orders');
     } catch (e) {
@@ -54,8 +70,15 @@ export function Cart({ cart, setQuantity, clear }: Props) {
             </tr>
           ))}
         </tbody>
-        <tfoot><tr><th colSpan={2}>Total</th><th className="num">{money(total)}</th></tr></tfoot>
+        <tfoot>
+          {discount && <tr><td colSpan={2}>{discount.code} ({discount.percent}% off)</td><td className="num">−{money(discountCents)}</td></tr>}
+          <tr><th colSpan={2}>Total</th><th className="num">{money(total - discountCents)}</th></tr>
+        </tfoot>
       </table></div>
+      <form className="row" onSubmit={applyCode}>
+        <input required maxLength={20} aria-label="Discount code" placeholder="Try WELCOME10" value={code} onChange={(e) => setCode(e.target.value)} />
+        <button>Apply code</button>
+      </form>
       <form className="row" onSubmit={placeOrder}>
         <input required maxLength={60} aria-label="Name for the order" placeholder="Made-up name" value={customer} onChange={(e) => setCustomer(e.target.value)} />
         <button disabled={busy}>Place order</button>

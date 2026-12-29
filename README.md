@@ -14,6 +14,7 @@ There is no login. Everyone with the link can create and change orders, so do no
 | `GET /api/orders?status=&before=&limit=` | Newest orders first. Use the last ID as `before` to get the next page (50 orders, 100 at most) |
 | `GET /api/orders/:id` | One order with its items |
 | `POST /api/orders` | Create an order: `{ "customer": "Ada", "items": [{ "productId": 1, "quantity": 2 }] }` |
+| `GET /api/discounts/:code` | Look up a discount code. Send it as `discountCode` with a new order (`WELCOME10`, `SUMMER25`) |
 | `PATCH /api/orders/:id` | Change the status: `{ "status": "shipped" }` |
 | `GET /api/orders.csv` | All orders as a CSV file |
 | `GET /api/stats` | Totals and best sellers |
