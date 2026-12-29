@@ -37,6 +37,11 @@ For development, run `npm run dev:server` and `npm run dev:web` in two terminals
 BASE_URL=https://n8n-srfrzg.fly.dev RPS=5 DURATION=60 npm run traffic
 ```
 
+## CI
+
+GitHub Actions runs `.github/workflows/ci.yml` on each pull request and on `master`. It checks the types, builds the
+app, runs the API tests, then starts the Docker image and sends traffic to it.
+
 ## Deploy
 
 Fly.io builds the `Dockerfile` with the settings in `fly.toml`. The app keeps its first name, `n8n-srfrzg`.

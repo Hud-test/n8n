@@ -1,25 +1,8 @@
 import assert from 'node:assert/strict';
-import type { AddressInfo } from 'node:net';
-import { after, before, test } from 'node:test';
-import { createApp } from '../src/app.ts';
-import { openDb } from '../src/db.ts';
+import { test } from 'node:test';
+import { startApi } from './helpers.ts';
 
-const server = createApp(openDb(':memory:')).listen(0);
-let base = '';
-before(async () => {
-  if (!server.listening) await new Promise((resolve) => server.once('listening', resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
-});
-after(() => server.close());
-
-async function call(method: string, path: string, body?: unknown) {
-  const res = await fetch(base + path, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  return { status: res.status, body: (await res.json()) as any };
-}
+const { call } = await startApi();
 
 test('lists, searches and filters products', async () => {
   assert.equal((await call('GET', '/products')).body.length, 12);
