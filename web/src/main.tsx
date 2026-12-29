@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, NavLink, Route, Routes } from 'react-router';
+import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router';
+import { ErrorBoundary } from './ErrorBoundary';
 import { Cart, type CartItems } from './pages/Cart';
 import { Dashboard } from './pages/Dashboard';
 import { Lab } from './pages/Lab';
@@ -21,6 +22,7 @@ function loadCart(): CartItems {
 
 function App() {
   const [cart, setCart] = useState(loadCart);
+  const { pathname } = useLocation();
   useEffect(() => localStorage.setItem('cart', JSON.stringify(cart)), [cart]);
   const setQuantity = (id: number, quantity: number) =>
     setCart(({ [id]: _, ...rest }) => (quantity > 0 ? { ...rest, [id]: Math.min(quantity, 99) } : rest));
@@ -41,6 +43,7 @@ function App() {
         </nav>
       </header>
       <main>
+        <ErrorBoundary key={pathname}>
         <Routes>
           <Route path="/" element={<Products onAdd={add} />} />
           <Route path="/products/:id" element={<ProductPage onAdd={add} />} />
@@ -51,6 +54,7 @@ function App() {
           <Route path="/lab" element={<Lab />} />
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
+        </ErrorBoundary>
       </main>
     </>
   );
