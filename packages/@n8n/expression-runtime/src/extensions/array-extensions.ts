@@ -162,6 +162,18 @@ export function average(value: unknown[]) {
 	return sum(value) / value.length;
 }
 
+function median(value: unknown[]) {
+	ensureNumberArray(value, { fnName: 'median' });
+
+	// The same result as average() for an empty array
+	if (value.length === 0) {
+		return 0;
+	}
+	const sorted = [...(value as number[])].sort((a, b) => a - b);
+	const middle = Math.floor(sorted.length / 2);
+	return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
 function compact(value: unknown[]): unknown[] {
 	return value
 		.filter((v) => {
@@ -404,6 +416,17 @@ average.doc = {
 	returnType: 'number',
 	docURL:
 		'https://docs.n8n.io/build/work-with-data/transform-data/expression-reference/array#arrayaverage',
+};
+
+median.doc = {
+	name: 'median',
+	description:
+		'Returns the middle value of the numbers in the array, or the average of the two middle values. Throws an error if there are any non-numbers.',
+	examples: [
+		{ example: '[12, 1, 5].median()', evaluated: '5' },
+		{ example: '[12, 1, 5, 7].median()', evaluated: '6' },
+	],
+	returnType: 'number',
 };
 
 compact.doc = {
@@ -791,6 +814,7 @@ export const arrayExtensions: ExtensionMap = {
 		min,
 		max,
 		average,
+		median,
 		isNotEmpty,
 		isEmpty,
 		compact,

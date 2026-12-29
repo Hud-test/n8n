@@ -6,6 +6,28 @@ import { jsonParse } from '../../src/utils';
 
 describe('Data Transformation Functions', () => {
 	describe('Array Data Transformation Functions', () => {
+		describe('.median()', () => {
+			test.each([
+				['[12, 1, 5].median()', 5],
+				['[12, 1, 5, 7].median()', 6],
+				['[100, 20, 3].median()', 20],
+				['[4].median()', 4],
+				['[].median()', 0],
+			])('%s should give %d', (expression, expected) => {
+				expect(evaluate(`={{ ${expression} }}`)).toBe(expected);
+			});
+
+			test('should not change the order of the input', () => {
+				const input = [3, 1, 2];
+				arrayExtensions.functions.median(input, []);
+				expect(input).toEqual([3, 1, 2]);
+			});
+
+			test('should throw on values that are not numbers', () => {
+				expect(() => evaluate("={{ [1, '2'].median() }}")).toThrow('median()');
+			});
+		});
+
 		test('.randomItem() should work correctly on an array', () => {
 			expect(evaluate('={{ [1,2,3].randomItem() }}')).not.toBeUndefined();
 		});
