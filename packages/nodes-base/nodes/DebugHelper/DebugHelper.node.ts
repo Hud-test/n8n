@@ -7,7 +7,9 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { UnexpectedError } from '@n8n/errors';
+import { sleep } from '@n8n/utils/sleep';
 
+import { calculateDelay, MAX_DELAY_MS } from './delay';
 import { generateGarbageMemory, runGarbageCollector } from './functions';
 import {
 	generateCreditCard,
@@ -47,14 +49,19 @@ export class DebugHelper implements INodeType {
 				noDataExpression: true,
 				options: [
 					{
+						name: 'Delay',
+						value: 'delay',
+						description: 'Waits for a specified time and passes the input through',
+					},
+					{
 						name: 'Do Nothing',
 						value: 'doNothing',
 						description: 'Does nothing',
 					},
 					{
-						name: 'Throw Error',
-						value: 'throwError',
-						description: 'Throws an error with the specified type and message',
+						name: 'Generate Random Data',
+						value: 'randomData',
+						description: 'Generates random data sets',
 					},
 					{
 						name: 'Out Of Memory',
@@ -62,12 +69,38 @@ export class DebugHelper implements INodeType {
 						description: 'Generates a large amount of memory to cause an out of memory error',
 					},
 					{
-						name: 'Generate Random Data',
-						value: 'randomData',
-						description: 'Generates random data sets',
+						name: 'Throw Error',
+						value: 'throwError',
+						description: 'Throws an error with the specified type and message',
 					},
 				],
 				default: 'throwError',
+			},
+			{
+				displayName: 'Delay (Ms)',
+				name: 'delayMs',
+				type: 'number',
+				typeOptions: { minValue: 0, maxValue: MAX_DELAY_MS },
+				default: 1000,
+				description: 'The time to wait in milliseconds, once for all input items',
+				displayOptions: {
+					show: {
+						category: ['delay'],
+					},
+				},
+			},
+			{
+				displayName: 'Random Extra Delay (Ms)',
+				name: 'delayJitterMs',
+				type: 'number',
+				typeOptions: { minValue: 0, maxValue: MAX_DELAY_MS },
+				default: 0,
+				description: 'The maximum of a random time in milliseconds to add to the delay',
+				displayOptions: {
+					show: {
+						category: ['delay'],
+					},
+				},
 			},
 			{
 				displayName: 'Error Type',
@@ -252,6 +285,15 @@ export class DebugHelper implements INodeType {
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
 		const category = this.getNodeParameter('category', 0) as string;
+
+		if (category === 'delay') {
+			const delay = calculateDelay(
+				this.getNodeParameter('delayMs', 0) as number,
+				this.getNodeParameter('delayJitterMs', 0) as number,
+			);
+			await sleep(delay, this.getExecutionCancelSignal());
+			return [items];
+		}
 
 		for (let i = 0; i < items.length; i++) {
 			try {
