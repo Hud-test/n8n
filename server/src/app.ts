@@ -93,6 +93,17 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
     res.json(getOrder(Number(req.params.id)));
   });
 
+  const findDiscount = (code: string) =>
+    db.prepare('SELECT code, percent FROM discounts WHERE code = ?').get(code.trim().toUpperCase()) as
+      | { code: string; percent: number }
+      | undefined;
+
+  app.get('/api/discounts/:code', (req, res) => {
+    const discount = findDiscount(req.params.code);
+    if (!discount) throw new HttpError(404, 'This discount code does not exist');
+    res.json(discount);
+  });
+
   app.post('/api/orders', (req, res) => {
     const customer = typeof req.body?.customer === 'string' ? req.body.customer.trim() : '';
     if (!customer || customer.length > 60) throw new HttpError(400, 'customer must have 1 to 60 characters');
@@ -107,11 +118,22 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
       lines.push([productId, quantity, price]);
     }
 
+    const { discountCode } = req.body;
+    if (discountCode !== undefined && typeof discountCode !== 'string') {
+      throw new HttpError(400, 'discountCode must be text');
+    }
+    const discount = discountCode ? findDiscount(discountCode) : undefined;
+    if (discountCode && !discount) throw new HttpError(400, 'This discount code does not exist');
+    const discountCents = Math.round((total * (discount?.percent ?? 0)) / 100);
+
     db.exec('BEGIN');
     try {
       const { lastInsertRowid } = db
-        .prepare('INSERT INTO orders (customer, total_cents, created_at) VALUES (?, ?, ?)')
-        .run(customer, total, new Date().toISOString());
+        .prepare(
+          `INSERT INTO orders (customer, total_cents, discount_code, discount_cents, created_at)
+           VALUES (?, ?, ?, ?, ?)`,
+        )
+        .run(customer, total - discountCents, discount?.code ?? null, discountCents, new Date().toISOString());
       const id = Number(lastInsertRowid);
       const insert = db.prepare('INSERT INTO order_items VALUES (?, ?, ?, ?)');
       for (const line of lines) insert.run(id, ...line);

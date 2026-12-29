@@ -13,6 +13,7 @@ There is no login. Everyone with the link can create and change orders, so do no
 | `GET /api/orders` | Latest 50 orders |
 | `GET /api/orders/:id` | One order with its items |
 | `POST /api/orders` | Create an order: `{ "customer": "Ada", "items": [{ "productId": 1, "quantity": 2 }] }` |
+| `GET /api/discounts/:code` | Look up a discount code. Send it as `discountCode` with a new order (`WELCOME10`, `SUMMER25`) |
 | `PATCH /api/orders/:id` | Change the status: `{ "status": "shipped" }` |
 | `GET /api/stats` | Totals and best sellers |
 | `GET /api/lab/slow?ms=1000` | Waits before it answers (5 seconds at most) |
