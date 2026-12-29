@@ -1,0 +1,26 @@
+import { Link, useParams } from 'react-router';
+import { money, type Product, useApi } from '../api';
+
+export function ProductPage({ onAdd }: { onAdd: (id: number) => void }) {
+  const { id } = useParams();
+  const { data: product, error } = useApi<Product>(`/products/${id}`);
+  if (error) return <p className="error">{error}</p>;
+  if (!product) return <p>Loading…</p>;
+  return (
+    <>
+      <Link to="/">← All products</Link>
+      <article className="card detail">
+        <div className="emoji" aria-hidden>{product.emoji}</div>
+        <div>
+          <h1>{product.name}</h1>
+          <p className="muted">{product.category}</p>
+          <p>{product.description}</p>
+          <div className="row">
+            <strong>{money(product.price_cents)}</strong>
+            <button onClick={() => onAdd(product.id)}>Add to cart</button>
+          </div>
+        </div>
+      </article>
+    </>
+  );
+}

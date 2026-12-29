@@ -1,8 +1,0 @@
-type: object
-properties:
-  kind:
-    type: string
-    enum:
-      - global
-required:
-  - kind

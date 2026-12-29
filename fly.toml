@@ -1,42 +1,28 @@
-# Fly.io configuration. See docker/images/fly/README.md.
-
 app = 'n8n-srfrzg'
 primary_region = 'iad'
 
 [build]
-  dockerfile = 'docker/images/fly/Dockerfile'
-  # The root .dockerignore excludes the source code.
-  ignorefile = 'docker/images/fly/Dockerfile.dockerignore'
 
-[env]
-  N8N_PORT = '5678'
-  N8N_PROXY_HOPS = '1'
-  N8N_EDITOR_BASE_URL = 'https://n8n-srfrzg.fly.dev/'
-  WEBHOOK_URL = 'https://n8n-srfrzg.fly.dev/'
-
-# SQLite and the encryption key. Without a volume, each restart deletes them.
+# The volume keeps the SQLite database, and limits the app to one machine.
 [mounts]
-  source = 'n8n_data'
+  source = 'shop_data'
   destination = '/data'
   initial_size = '1gb'
 
 [http_service]
-  internal_port = 5678
+  internal_port = 3000
   force_https = true
   auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
-  processes = ['app']
 
   [[http_service.checks]]
-    grace_period = '90s'
+    method = 'GET'
+    path = '/api/health'
     interval = '30s'
     timeout = '5s'
-    method = 'GET'
-    path = '/healthz/readiness'
+    grace_period = '10s'
 
 [[vm]]
-  # An idle instance uses approximately 900 MB.
-  memory = '2gb'
-  cpu_kind = 'shared'
-  cpus = 1
+  size = 'shared-cpu-1x'
+  memory = '512mb'
