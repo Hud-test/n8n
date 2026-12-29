@@ -21,6 +21,7 @@ const PRODUCT_SORTS: Record<string, string> = {
   name: 'name',
   'price-asc': 'price_cents, name',
   'price-desc': 'price_cents DESC, name',
+  rating: 'rating DESC NULLS LAST, name',
 };
 
 function parseItems(value: unknown): Map<number, number> {
@@ -101,7 +102,10 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
     res.json(
       db
         .prepare(
-          `SELECT * FROM products
+          `SELECT *,
+             (SELECT round(avg(rating), 1) FROM reviews WHERE product_id = products.id) AS rating,
+             (SELECT count(*) FROM reviews WHERE product_id = products.id) AS review_count
+           FROM products
            WHERE instr(lower(name), lower(?)) > 0 AND (? = '' OR category = ?) ORDER BY ${PRODUCT_SORTS[sort]}`,
         )
         .all(search, category, category),
