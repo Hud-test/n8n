@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router';
+import { AddButton } from '../AddButton';
 import { money, type Product, useApi } from '../api';
 
 export function ProductPage({ onAdd }: { onAdd: (id: number) => void }) {
@@ -17,7 +18,7 @@ export function ProductPage({ onAdd }: { onAdd: (id: number) => void }) {
           <p>{product.description}</p>
           <div className="row">
             <strong>{money(product.price_cents)}</strong>
-            <button onClick={() => onAdd(product.id)}>Add to cart</button>
+            <AddButton onAdd={() => onAdd(product.id)}>Add to cart</AddButton>
           </div>
         </div>
       </article>
