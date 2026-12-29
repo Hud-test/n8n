@@ -42,6 +42,11 @@ describe('smartDecimal', () => {
 		expect(smartDecimal(0.0000001, 8)).toBe(0.0000001);
 	});
 
+	it('should round exponential-notation numbers that have a decimal point', () => {
+		expect(smartDecimal(1.5e-7, 4)).toBe(0);
+		expect(smartDecimal(1.56e-7, 8)).toBe(1.6e-7);
+	});
+
 	it('should round negative exponential-notation numbers to zero', () => {
 		const result = smartDecimal(-0.0000001);
 		// `Number((-0.0000001).toFixed(2))` yields `-0`. `toBe(0)` uses `Object.is`
