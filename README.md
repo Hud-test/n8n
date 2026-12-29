@@ -11,7 +11,7 @@ There is no login. Everyone with the link can create and change orders, so do no
 | `GET /api/health` | Health check |
 | `GET /api/products?q=&category=&sort=` | List, search, filter and sort products (`name`, `price-asc`, `price-desc`) |
 | `GET /api/products/:id` | One product |
-| `GET /api/orders` | Latest 50 orders |
+| `GET /api/orders?status=&before=&limit=` | Newest orders first. Use the last ID as `before` to get the next page (50 orders, 100 at most) |
 | `GET /api/orders/:id` | One order with its items |
 | `POST /api/orders` | Create an order: `{ "customer": "Ada", "items": [{ "productId": 1, "quantity": 2 }] }` |
 | `PATCH /api/orders/:id` | Change the status: `{ "status": "shipped" }` |

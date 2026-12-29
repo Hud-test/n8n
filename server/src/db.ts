@@ -34,6 +34,7 @@ export function openDb(path: string) {
       status TEXT NOT NULL DEFAULT 'pending', total_cents INTEGER NOT NULL,
       created_at TEXT NOT NULL
     );
+    CREATE INDEX IF NOT EXISTS orders_by_status ON orders (status, id);
     CREATE TABLE IF NOT EXISTS order_items (
       order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
       product_id INTEGER NOT NULL REFERENCES products(id),
