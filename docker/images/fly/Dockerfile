@@ -16,6 +16,15 @@ COPY . .
 # CI=true skips the git hooks and leaves the end-to-end test routes out of the bundle.
 ENV CI=true DOCKER_BUILD=true DOCKER_BUILD_TARGET=n8n TURBO_TELEMETRY_DISABLED=1
 RUN pnpm install --frozen-lockfile
+
+# The editor build needs approximately 4 GB of memory. Build the editor alone, and in its
+# own layer, to decrease the peak load and to let a retry use the completed layers. The
+# first step prints the size of the builder. The last step uses the turbo cache.
+RUN nproc && grep -E 'MemTotal|MemAvailable|SwapTotal' /proc/meminfo \
+    && (cat /sys/fs/cgroup/memory.max || true) \
+    && pnpm turbo run build --filter='n8n-editor-ui^...' --concurrency=2
+RUN pnpm turbo run build --filter=n8n-editor-ui --concurrency=1
+RUN pnpm turbo run build --filter=n8n --filter=@n8n/code-health --concurrency=2
 RUN N8N_BUILD_DEPS_INSTALLED=true node scripts/build-n8n.mjs
 
 # The bundle has no isolated-vm binary, and n8n does not start without one.
