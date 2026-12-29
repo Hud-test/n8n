@@ -23,7 +23,7 @@ export function Lab() {
         <button onClick={() => run('/products/999')}>Not found (404)</button>
         <button className="danger" onClick={() => setCrash(true)}>Crash the page</button>
       </div>
-      <p className="muted">Reload the page to recover from a crash.</p>
+      <p className="muted">After a crash, select “Try again” to recover.</p>
       <pre aria-live="polite">{log.join('\n') || 'Results show here.'}</pre>
     </>
   );
