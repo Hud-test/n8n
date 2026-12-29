@@ -116,6 +116,7 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
 
   app.get('/api/orders', (req, res) => {
     const { status = '', before = String(Number.MAX_SAFE_INTEGER), limit = '50' } = req.query;
+    const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     if (typeof status !== 'string' || (status && !STATUSES.includes(status))) {
       throw new HttpError(400, `status must be one of: ${STATUSES.join(', ')}`);
     }
@@ -125,8 +126,11 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
     if (!Number.isInteger(size) || size < 1 || size > 100) throw new HttpError(400, 'limit must be from 1 to 100');
     res.json(
       db
-        .prepare("SELECT * FROM orders WHERE id < ? AND (? = '' OR status = ?) ORDER BY id DESC LIMIT ?")
-        .all(beforeId, status, status, size),
+        .prepare(
+          `SELECT * FROM orders WHERE id < ? AND (? = '' OR status = ?)
+           AND instr(lower(customer), lower(?)) > 0 ORDER BY id DESC LIMIT ?`,
+        )
+        .all(beforeId, status, status, search, size),
     );
   });
 
