@@ -24,6 +24,8 @@ td.row { margin: 0; }
 .detail { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 16px; padding: 32px; }
 .emoji { font-size: 48px; }
 .detail .emoji { font-size: 120px; line-height: 1.2; }
+.reviews { margin-top: 32px; }
+.reviews .card { margin-bottom: 12px; overflow-wrap: anywhere; }
 .big { font-size: 26px; }
 button, input, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
 button { background: var(--accent); border-color: transparent; color: var(--on-accent); cursor: pointer; }
