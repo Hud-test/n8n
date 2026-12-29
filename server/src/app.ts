@@ -35,6 +35,11 @@ function parseItems(value: unknown): Map<number, number> {
 export function createApp(db: DatabaseSync, options: { webDir?: string; log?: boolean } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+    if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
+    next();
+  });
 
   if (options.log) {
     app.use((req, res, next) => {
@@ -168,6 +173,8 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
 
   const { webDir } = options;
   if (webDir && existsSync(webDir)) {
+    // Vite puts a content hash in these file names, so browsers can keep them.
+    app.use('/assets', express.static(join(webDir, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
     app.use(express.static(webDir));
     app.get('/{*path}', (_req, res) => res.sendFile(join(webDir, 'index.html')));
   }
