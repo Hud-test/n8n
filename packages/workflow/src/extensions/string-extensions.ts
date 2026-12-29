@@ -311,6 +311,19 @@ function quote(value: string, extraArgs: string[]) {
 	return `${quoteChar}${safeRegex.replace(`\\${quoteChar}`, escapedBackslashes, 'g', `\\${quoteChar}`)}${quoteChar}`;
 }
 
+function truncate(value: string, extraArgs: [number, string?]) {
+	const [maxLength, suffix = '…'] = extraArgs;
+	if (typeof maxLength !== 'number' || !Number.isInteger(maxLength) || maxLength < 0) {
+		throw new ExpressionExtensionError(
+			'truncate(): expected a length of zero or more, e.g. .truncate(20)',
+		);
+	}
+	// Code points, so that a character with two UTF-16 units stays complete.
+	const characters = Array.from(value);
+	if (characters.length <= maxLength) return value;
+	return characters.slice(0, maxLength).join('') + String(suffix);
+}
+
 function isNumeric(value: string) {
 	if (value.includes(' ')) return false;
 
@@ -808,6 +821,33 @@ hash.doc = {
 	examples: [{ example: '"hello".hash()', evaluated: "'5d41402abc4b2a76b9719d911017c592'" }],
 };
 
+truncate.doc = {
+	name: 'truncate',
+	description:
+		'Shortens the string to the given number of characters and adds a suffix. Does not change shorter strings.',
+	section: 'edit',
+	examples: [
+		{ example: '"Workflow automation".truncate(8)', evaluated: '"Workflow…"' },
+		{ example: '"Workflow automation".truncate(8, "...")', evaluated: '"Workflow..."' },
+	],
+	returnType: 'string',
+	args: [
+		{
+			name: 'length',
+			optional: false,
+			description: 'The maximum number of characters, without the suffix',
+			type: 'number',
+		},
+		{
+			name: 'suffix',
+			optional: true,
+			description: 'The text to add to a shortened string',
+			default: '"…"',
+			type: 'string',
+		},
+	],
+};
+
 quote.doc = {
 	name: 'quote',
 	description:
@@ -903,6 +943,7 @@ export const stringExtensions: ExtensionMap = {
 		urlDecode,
 		urlEncode,
 		quote,
+		truncate,
 		replaceSpecialChars,
 		length,
 		isDomain,
