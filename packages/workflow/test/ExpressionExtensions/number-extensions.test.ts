@@ -99,6 +99,24 @@ describe('Data Transformation Functions', () => {
 			});
 		});
 
+		describe('clamp', () => {
+			test.each([
+				['(120).clamp(0, 100)', 100],
+				['(-5).clamp(0, 100)', 0],
+				['(42).clamp(0, 100)', 42],
+				['(1.5).clamp(1.5, 1.5)', 1.5],
+			])('%s should give %d', (expression, expected) => {
+				expect(evaluate(`={{ ${expression} }}`)).toBe(expected);
+			});
+
+			test.each(['(1).clamp()', '(1).clamp(5)', '(1).clamp(5, 1)', "(1).clamp('0', 5)"])(
+				'%s should throw',
+				(expression) => {
+					expect(() => evaluate(`={{ ${expression} }}`)).toThrow('clamp()');
+				},
+			);
+		});
+
 		describe('toFloat', () => {
 			test('should return itself', () => {
 				expect(evaluate('={{ (42144).toFloat() }}')).toEqual(42144);

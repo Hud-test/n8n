@@ -55,6 +55,16 @@ function round(value: number, extraArgs: number[]) {
 	return +value.toFixed(decimalPlaces);
 }
 
+function clamp(value: number, extraArgs: number[]) {
+	const [min, max] = extraArgs;
+	if (typeof min !== 'number' || typeof max !== 'number' || !(min <= max)) {
+		throw new ExpressionExtensionError(
+			'clamp(): expected a minimum and a maximum that is not less, e.g. .clamp(0, 100)',
+		);
+	}
+	return Math.min(Math.max(value, min), max);
+}
+
 function toBoolean(value: number) {
 	return value !== 0;
 }
@@ -250,6 +260,21 @@ abs.doc = {
 		'https://docs.n8n.io/build/work-with-data/transform-data/expression-reference/number#numberabs',
 };
 
+clamp.doc = {
+	name: 'clamp',
+	description: 'Limits the number to the range between <code>min</code> and <code>max</code>',
+	examples: [
+		{ example: '(120).clamp(0, 100)', evaluated: '100' },
+		{ example: '(-5).clamp(0, 100)', evaluated: '0' },
+		{ example: '(42).clamp(0, 100)', evaluated: '42' },
+	],
+	returnType: 'number',
+	args: [
+		{ name: 'min', optional: false, description: 'The lowest result', type: 'number' },
+		{ name: 'max', optional: false, description: 'The highest result', type: 'number' },
+	],
+};
+
 isInteger.doc = {
 	name: 'isInteger',
 	description: 'Returns <code>true</code> if the number is a whole number',
@@ -270,6 +295,7 @@ export const numberExtensions: ExtensionMap = {
 		floor,
 		format,
 		round,
+		clamp,
 		abs,
 		isInteger,
 		isEven,
