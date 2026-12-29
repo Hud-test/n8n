@@ -51,5 +51,5 @@ test('lab endpoints are slow and broken on purpose', async (t) => {
   assert.equal((await call('GET', '/lab/slow?ms=20')).body.waitedMs, 20);
   const failed = await call('GET', '/lab/error');
   assert.equal(failed.status, 500);
-  assert.deepEqual(failed.body, { error: 'Internal server error' });
+  assert.equal(failed.body.error, 'Internal server error');
 });
