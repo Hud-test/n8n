@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { api, money, type Order, useApi } from '../api';
 
 const STATUSES = ['pending', 'shipped', 'delivered', 'cancelled'];
@@ -23,7 +24,7 @@ export function Orders() {
           <tbody>
             {data.map((o) => (
               <tr key={o.id}>
-                <td>{o.id}</td>
+                <td><Link className="link" to={`/orders/${o.id}`}>{o.id}</Link></td>
                 <td>{o.customer}</td>
                 <td>{new Date(o.created_at).toLocaleString()}</td>
                 <td className="num">{money(o.total_cents)}</td>

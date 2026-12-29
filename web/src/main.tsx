@@ -4,6 +4,7 @@ import { BrowserRouter, NavLink, Route, Routes } from 'react-router';
 import { Cart, type CartItems } from './pages/Cart';
 import { Dashboard } from './pages/Dashboard';
 import { Lab } from './pages/Lab';
+import { OrderPage } from './pages/OrderPage';
 import { Orders } from './pages/Orders';
 import { ProductPage } from './pages/ProductPage';
 import { Products } from './pages/Products';
@@ -43,6 +44,7 @@ function App() {
           <Route path="/products/:id" element={<ProductPage onAdd={add} />} />
           <Route path="/cart" element={<Cart cart={cart} setQuantity={setQuantity} clear={() => setCart({})} />} />
           <Route path="/orders" element={<Orders />} />
+          <Route path="/orders/:id" element={<OrderPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/lab" element={<Lab />} />
           <Route path="*" element={<h1>Page not found</h1>} />
