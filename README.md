@@ -9,7 +9,7 @@ There is no login. Everyone with the link can create and change orders, so do no
 | --- | --- |
 | `GET /api/categories` | Categories and how many products they have |
 | `GET /api/health` | Health check |
-| `GET /api/products?q=&category=&sort=` | List, search, filter and sort products (`name`, `price-asc`, `price-desc`) |
+| `GET /api/products?q=&category=&sort=` | List, search, filter and sort products (`name`, `price-asc`, `price-desc`, `rating`) |
 | `GET /api/products/:id` | One product |
 | `GET /api/orders?status=&before=&limit=` | Newest orders first. Use the last ID as `before` to get the next page (50 orders, 100 at most) |
 | `GET /api/orders/:id` | One order with its items |
