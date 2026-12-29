@@ -4,6 +4,7 @@ const TITLES: [path: string, title: string][] = [
   ['/', 'Products'],
   ['/products/:id', 'Product'],
   ['/cart', 'Cart'],
+  ['/wishlist', 'Wishlist'],
   ['/orders/*', 'Orders'],
   ['/dashboard', 'Dashboard'],
   ['/lab', 'Lab'],

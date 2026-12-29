@@ -9,8 +9,10 @@ import { OrderPage } from './pages/OrderPage';
 import { Orders } from './pages/Orders';
 import { ProductPage } from './pages/ProductPage';
 import { Products } from './pages/Products';
+import { Wishlist } from './pages/Wishlist';
 import { PageTitle } from './PageTitle';
 import './style.css';
+import { useWishlist } from './useWishlist';
 
 function loadCart(): CartItems {
   try {
@@ -23,6 +25,7 @@ function loadCart(): CartItems {
 function App() {
   const [cart, setCart] = useState(loadCart);
   const { pathname } = useLocation();
+  const wishlist = useWishlist();
   useEffect(() => localStorage.setItem('cart', JSON.stringify(cart)), [cart]);
   const setQuantity = (id: number, quantity: number) =>
     setCart(({ [id]: _, ...rest }) => (quantity > 0 ? { ...rest, [id]: Math.min(quantity, 99) } : rest));
@@ -39,6 +42,7 @@ function App() {
           <NavLink to="/orders">Orders</NavLink>
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/lab">Lab</NavLink>
+          <NavLink to="/wishlist">Wishlist ({wishlist.ids.length})</NavLink>
           <NavLink to="/cart">Cart ({count})</NavLink>
         </nav>
       </header>
@@ -46,8 +50,9 @@ function App() {
         <ErrorBoundary key={pathname}>
         <Routes>
           <Route path="/" element={<Products onAdd={add} />} />
-          <Route path="/products/:id" element={<ProductPage onAdd={add} />} />
+          <Route path="/products/:id" element={<ProductPage onAdd={add} wishlist={wishlist.ids} onToggleWishlist={wishlist.toggle} />} />
           <Route path="/cart" element={<Cart cart={cart} setQuantity={setQuantity} clear={() => setCart({})} />} />
+          <Route path="/wishlist" element={<Wishlist ids={wishlist.ids} onRemove={wishlist.toggle} onAdd={add} />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/:id" element={<OrderPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
