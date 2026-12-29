@@ -46,14 +46,17 @@ export function formatStorageSize(
 }
 
 /**
- * Format bytes to human-readable size with appropriate unit (B, KB, or MB)
+ * Format bytes to human-readable size with appropriate unit (B, KB, MB, or GB).
+ * Gigabytes have at most one decimal
  */
 export function formatBytes(sizeInBytes: number): string {
 	if (sizeInBytes < 1024) {
 		return `${sizeInBytes}B`;
 	} else if (sizeInBytes < 1024 * 1024) {
 		return `${Math.round(sizeInBytes / 1024)}KB`;
-	} else {
+	} else if (sizeInBytes < 1024 * 1024 * 1024) {
 		return `${Math.round(sizeInBytes / (1024 * 1024))}MB`;
+	} else {
+		return `${Math.round((sizeInBytes / (1024 * 1024 * 1024)) * 10) / 10}GB`;
 	}
 }
