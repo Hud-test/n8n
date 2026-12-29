@@ -44,6 +44,21 @@ function removeField(value: object, extraArgs: string[]): object {
 	return value;
 }
 
+function pickFields(value: object, extraArgs: string[]): object {
+	if (extraArgs.length === 0 || extraArgs.some((name) => typeof name !== 'string')) {
+		throw new ExpressionExtensionError(
+			'pickFields(): expected one or more field names, e.g. .pickFields("id", "name")',
+		);
+	}
+	const picked: Record<string, unknown> = {};
+	for (const name of extraArgs) {
+		if (hasField(value, [name])) {
+			defineField(picked, name, (value as Record<string, unknown>)[name]);
+		}
+	}
+	return picked;
+}
+
 function removeFieldsContaining(value: object, extraArgs: string[]): object {
 	const [match] = extraArgs;
 	if (typeof match !== 'string' || match === '') {
@@ -187,6 +202,27 @@ hasField.doc = {
 		'https://docs.n8n.io/build/work-with-data/transform-data/expression-reference/object#objecthasfield',
 };
 
+pickFields.doc = {
+	name: 'pickFields',
+	description: 'Returns a new Object with only the given fields. Ignores fields that do not exist.',
+	examples: [
+		{
+			example: "({ id: 1, name: 'Nathan', city: 'hanoi' }).pickFields('id', 'name')",
+			evaluated: "{ id: 1, name: 'Nathan' }",
+		},
+	],
+	returnType: 'Object',
+	args: [
+		{
+			name: 'names',
+			optional: false,
+			variadic: true,
+			description: 'The names of the fields to keep',
+			type: 'string',
+		},
+	],
+};
+
 removeField.doc = {
 	name: 'removeField',
 	aliases: ['delete'],
@@ -316,6 +352,7 @@ export const objectExtensions: ExtensionMap = {
 		isNotEmpty,
 		hasField,
 		removeField,
+		pickFields,
 		removeFieldsContaining,
 		keepFieldsContaining,
 		compact,

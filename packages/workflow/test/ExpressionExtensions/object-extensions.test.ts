@@ -243,5 +243,31 @@ describe('Data Transformation Functions', () => {
 				},
 			);
 		});
+
+		describe('.pickFields()', () => {
+			test('should keep only the given fields', () => {
+				expect(evaluate('={{ ({ a: 1, b: 2, c: 3 }).pickFields("c", "a") }}')).toEqual({
+					a: 1,
+					c: 3,
+				});
+			});
+
+			test('should ignore missing and inherited fields', () => {
+				expect(evaluate('={{ ({ a: 1 }).pickFields("a", "b", "toString") }}')).toEqual({ a: 1 });
+			});
+
+			test('should not change the input', () => {
+				const input = { a: 1, b: 2 };
+				objectExtensions.functions.pickFields(input, ['a']);
+				expect(input).toEqual({ a: 1, b: 2 });
+			});
+
+			test.each(['({ a: 1 }).pickFields()', '({ a: 1 }).pickFields(1)'])(
+				'%s should throw',
+				(expression) => {
+					expect(() => evaluate(`={{ ${expression} }}`)).toThrow('pickFields()');
+				},
+			);
+		});
 	});
 });
