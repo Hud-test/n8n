@@ -61,6 +61,10 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
     return { ...order, items };
   };
 
+  app.get('/api/categories', (_req, res) => {
+    res.json(db.prepare('SELECT category AS name, count(*) AS products FROM products GROUP BY category ORDER BY category').all());
+  });
+
   app.get('/api/health', (_req, res) => {
     db.prepare('SELECT 1').get();
     res.json({ status: 'ok', uptimeSeconds: Math.round(process.uptime()) });

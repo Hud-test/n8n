@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { money, type Product, useApi } from '../api';
 
-const CATEGORIES = ['Kitchen', 'Office', 'Outdoor', 'Fun'];
+interface Category { name: string; products: number }
 
 export function Products({ onAdd }: { onAdd: (id: number) => void }) {
   const [q, setQ] = useState('');
+  const { data: categories } = useApi<Category[]>('/categories');
   const [category, setCategory] = useState('');
   const { data, error } = useApi<Product[]>(`/products?${new URLSearchParams({ q, category })}`);
   return (
@@ -15,7 +16,7 @@ export function Products({ onAdd }: { onAdd: (id: number) => void }) {
         <input type="search" aria-label="Search products" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">All categories</option>
-          {CATEGORIES.map((name) => <option key={name}>{name}</option>)}
+          {categories?.map((c) => <option key={c.name} value={c.name}>{`${c.name} (${c.products})`}</option>)}
         </select>
       </div>
       {error && <p className="error">{error}</p>}

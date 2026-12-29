@@ -7,6 +7,7 @@ There is no login. Everyone with the link can create and change orders, so do no
 
 | Endpoint | What it does |
 | --- | --- |
+| `GET /api/categories` | Categories and how many products they have |
 | `GET /api/health` | Health check |
 | `GET /api/products?q=&category=` | List, search and filter products |
 | `GET /api/products/:id` | One product |
