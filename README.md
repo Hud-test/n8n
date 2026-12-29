@@ -45,3 +45,12 @@ app, runs the API tests, then starts the Docker image and sends traffic to it.
 ## Deploy
 
 Fly.io builds the `Dockerfile` with the settings in `fly.toml`. The app keeps its first name, `n8n-srfrzg`.
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `server/src` | Express API (`app.ts`), database setup (`db.ts`) and start file (`index.ts`) |
+| `server/test` | API tests |
+| `web/src` | React app, with one file for each page in `pages/` |
+| `scripts/traffic.mjs` | Traffic generator |
