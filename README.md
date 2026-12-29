@@ -41,6 +41,8 @@ For development, run `npm run dev:server` and `npm run dev:web` in two terminals
 BASE_URL=https://n8n-srfrzg.fly.dev RPS=5 DURATION=60 npm run traffic
 ```
 
+Add `SEED=<number>` to send the same mix of requests again. The script prints the seed of each run.
+
 ## CI
 
 GitHub Actions runs `.github/workflows/ci.yml` on each pull request and on `master`. It checks the types, builds the
