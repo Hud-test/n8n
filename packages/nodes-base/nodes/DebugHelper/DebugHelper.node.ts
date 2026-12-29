@@ -12,12 +12,15 @@ import { sleep } from '@n8n/utils/sleep';
 import { calculateDelay, MAX_DELAY_MS } from './delay';
 import { generateGarbageMemory, runGarbageCollector } from './functions';
 import {
+	generateCompany,
 	generateCreditCard,
+	generateDate,
 	generateIPv4,
 	generateIPv6,
 	generateLocation,
 	generateMAC,
 	generateNanoid,
+	generatePhoneNumber,
 	generateRandomAddress,
 	generateRandomEmail,
 	generateRandomUser,
@@ -163,12 +166,20 @@ export class DebugHelper implements INodeType {
 						value: 'address',
 					},
 					{
+						name: 'Company',
+						value: 'company',
+					},
+					{
 						name: 'Coordinates',
 						value: 'latLong',
 					},
 					{
 						name: 'Credit Card',
 						value: 'creditCard',
+					},
+					{
+						name: 'Date',
+						value: 'date',
 					},
 					{
 						name: 'Email',
@@ -189,6 +200,10 @@ export class DebugHelper implements INodeType {
 					{
 						name: 'NanoIds',
 						value: 'nanoid',
+					},
+					{
+						name: 'Phone Number',
+						value: 'phoneNumber',
 					},
 					{
 						name: 'URL',
@@ -371,6 +386,15 @@ export class DebugHelper implements INodeType {
 								break;
 							case 'latLong':
 								randomFn = generateLocation;
+								break;
+							case 'company':
+								randomFn = generateCompany;
+								break;
+							case 'date':
+								randomFn = generateDate;
+								break;
+							case 'phoneNumber':
+								randomFn = generatePhoneNumber;
 								break;
 							case 'semver':
 								randomFn = generateVersion;
