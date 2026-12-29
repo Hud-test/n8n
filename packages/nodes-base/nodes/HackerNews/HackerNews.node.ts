@@ -219,6 +219,25 @@ export class HackerNews implements INodeType {
 						description: 'The keyword for filtering the results of the query',
 					},
 					{
+						displayName: 'Sort By',
+						name: 'sortBy',
+						type: 'options',
+						options: [
+							{
+								name: 'Date',
+								value: 'date',
+								description: 'Newest results first',
+							},
+							{
+								name: 'Relevance',
+								value: 'relevance',
+								description: 'Most relevant results first, then by points and comments',
+							},
+						],
+						default: 'relevance',
+						description: 'The order of the results',
+					},
+					{
 						displayName: 'Tags',
 						name: 'tags',
 						type: 'multiOptions',
@@ -293,7 +312,10 @@ export class HackerNews implements INodeType {
 							qs.hitsPerPage = this.getNodeParameter('limit', i);
 						}
 
-						endpoint = requestPath`search?`;
+						endpoint =
+							additionalFields.sortBy === 'date'
+								? requestPath`search_by_date?`
+								: requestPath`search?`;
 					} else {
 						throw new NodeOperationError(
 							this.getNode(),
