@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
+import { ServerMetrics } from '../ServerMetrics';
 
 export function Lab() {
   const [log, setLog] = useState<string[]>([]);
@@ -25,6 +26,7 @@ export function Lab() {
       </div>
       <p className="muted">After a crash, select “Try again” to recover.</p>
       <pre aria-live="polite">{log.join('\n') || 'Results show here.'}</pre>
+      <ServerMetrics />
     </>
   );
 }

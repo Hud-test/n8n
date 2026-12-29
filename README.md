@@ -21,6 +21,7 @@ There is no login. Everyone with the link can create and change orders, so do no
 | `GET /api/stats/daily?days=14` | Orders and revenue for each day, in UTC (90 days at most) |
 | `GET /api/lab/slow?ms=1000` | Waits before it answers (5 seconds at most) |
 | `GET /api/lab/error` | Always fails with a 500 |
+| `GET /api/metrics` | Requests, errors and response times for each route since the last start |
 | `GET /api/products/:id/reviews` | Average rating and latest 20 reviews |
 | `POST /api/products/:id/reviews` | Add a review: `{ "author": "Ada", "rating": 5, "comment": "Nice" }` |
 
