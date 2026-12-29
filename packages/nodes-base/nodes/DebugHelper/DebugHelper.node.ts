@@ -11,6 +11,7 @@ import { sleep } from '@n8n/utils/sleep';
 
 import { calculateDelay, MAX_DELAY_MS } from './delay';
 import { generateGarbageMemory, runGarbageCollector } from './functions';
+import { burnCpu, MAX_CPU_LOAD_MS } from './cpuLoad';
 import {
 	generateCompany,
 	generateCreditCard,
@@ -65,6 +66,11 @@ export class DebugHelper implements INodeType {
 						name: 'Generate Random Data',
 						value: 'randomData',
 						description: 'Generates random data sets',
+					},
+					{
+						name: 'High CPU Load',
+						value: 'cpu',
+						description: 'Blocks the process with calculations for a specified time',
 					},
 					{
 						name: 'Out Of Memory',
@@ -152,6 +158,20 @@ export class DebugHelper implements INodeType {
 				displayOptions: {
 					show: {
 						category: ['oom'],
+					},
+				},
+			},
+			{
+				displayName: 'CPU Load Duration (Ms)',
+				name: 'cpuDurationMs',
+				type: 'number',
+				typeOptions: { minValue: 0, maxValue: MAX_CPU_LOAD_MS },
+				default: 500,
+				description:
+					'The time to keep the CPU busy in milliseconds. The process does no other work in this time.',
+				displayOptions: {
+					show: {
+						category: ['cpu'],
 					},
 				},
 			},
@@ -299,6 +319,12 @@ export class DebugHelper implements INodeType {
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
+
+		if (this.getNodeParameter('category', 0) === 'cpu') {
+			burnCpu(this.getNodeParameter('cpuDurationMs', 0) as number);
+			return [items];
+		}
+
 		const category = this.getNodeParameter('category', 0) as string;
 
 		if (category === 'delay') {
