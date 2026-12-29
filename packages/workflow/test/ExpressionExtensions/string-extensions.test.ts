@@ -550,6 +550,26 @@ describe('Data Transformation Functions', () => {
 			},
 		);
 
+		describe('.truncate()', () => {
+			test.each([
+				["'Workflow automation'.truncate(8)", 'Workflow…'],
+				["'Workflow automation'.truncate(8, '...')", 'Workflow...'],
+				["'Workflow automation'.truncate(8, '')", 'Workflow'],
+				["'short'.truncate(5)", 'short'],
+				["'👍👍👍'.truncate(2)", '👍👍…'],
+				["'abc'.truncate(0)", '…'],
+			])('%s should give %s', (expression, expected) => {
+				expect(evaluate(`={{ ${expression} }}`)).toBe(expected);
+			});
+
+			test.each(["'abc'.truncate()", "'abc'.truncate(-1)", "'abc'.truncate(1.5)"])(
+				'%s should throw',
+				(expression) => {
+					expect(() => evaluate(`={{ ${expression} }}`)).toThrow('truncate()');
+				},
+			);
+		});
+
 		describe('documented examples', () => {
 			test('toTitleCase examples should evaluate to their documented output', () => {
 				const examples = stringExtensions.functions.toTitleCase.doc?.examples ?? [];
