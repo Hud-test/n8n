@@ -5,6 +5,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { setTimeout as sleep } from 'node:timers/promises';
 import express, { type ErrorRequestHandler } from 'express';
 import { MAX_ORDERS } from './db.ts';
+import { addMetrics } from './metrics.ts';
 import { addReviewRoutes } from './reviews.ts';
 
 export const STATUSES = ['pending', 'shipped', 'delivered', 'cancelled'];
@@ -68,6 +69,7 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
       next();
     });
   }
+  addMetrics(app);
   app.use(express.json({ limit: '10kb' }));
 
   const getOrder = (id: number) => {
