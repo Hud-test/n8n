@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { api, money, type Order, useApi } from '../api';
 
 const STATUSES = ['pending', 'shipped', 'delivered', 'cancelled'];
+const PAGE_SIZE = 20;
 
 export function Orders() {
-  const { data, error, reload } = useApi<Order[]>('/orders');
+  const [status, setStatus] = useState('');
+  const [before, setBefore] = useState('');
+  const query = new URLSearchParams({ limit: String(PAGE_SIZE), ...(status && { status }), ...(before && { before }) });
+  const { data, error, reload } = useApi<Order[]>(`/orders?${query}`);
   const [updateError, setUpdateError] = useState('');
   const update = (id: number, status: string) =>
     api(`/orders/${id}`, 'PATCH', { status }).then(
@@ -16,7 +20,11 @@ export function Orders() {
     <>
       <div className="row between"><h1>Orders</h1><button onClick={reload}>Refresh</button></div>
       {message && <p className="error">{message}</p>}
-      {data?.length === 0 && <p>There are no orders yet.</p>}
+      <select aria-label="Filter by status" value={status} onChange={(e) => { setStatus(e.target.value); setBefore(''); }}>
+        <option value="">All statuses</option>
+        {STATUSES.map((s) => <option key={s}>{s}</option>)}
+      </select>
+      {data?.length === 0 && <p>{status || before ? 'There are no more orders to show.' : 'There are no orders yet.'}</p>}
       {!!data?.length && (
         <div className="scroll"><table>
           <thead><tr><th>#</th><th>Customer</th><th>Created</th><th className="num">Total</th><th>Status</th></tr></thead>
@@ -37,6 +45,10 @@ export function Orders() {
           </tbody>
         </table></div>
       )}
+      <div className="row">
+        {before && <button onClick={() => setBefore('')}>Newest orders</button>}
+        {data?.length === PAGE_SIZE && <button onClick={() => setBefore(String(data[PAGE_SIZE - 1].id))}>Older orders</button>}
+      </div>
     </>
   );
 }

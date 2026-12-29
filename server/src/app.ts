@@ -85,8 +85,20 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
     res.json(product);
   });
 
-  app.get('/api/orders', (_req, res) => {
-    res.json(db.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 50').all());
+  app.get('/api/orders', (req, res) => {
+    const { status = '', before = String(Number.MAX_SAFE_INTEGER), limit = '50' } = req.query;
+    if (typeof status !== 'string' || (status && !STATUSES.includes(status))) {
+      throw new HttpError(400, `status must be one of: ${STATUSES.join(', ')}`);
+    }
+    const beforeId = Number(before);
+    const size = Number(limit);
+    if (!Number.isSafeInteger(beforeId) || beforeId < 1) throw new HttpError(400, 'before must be an order ID');
+    if (!Number.isInteger(size) || size < 1 || size > 100) throw new HttpError(400, 'limit must be from 1 to 100');
+    res.json(
+      db
+        .prepare("SELECT * FROM orders WHERE id < ? AND (? = '' OR status = ?) ORDER BY id DESC LIMIT ?")
+        .all(beforeId, status, status, size),
+    );
   });
 
   app.get('/api/orders/:id', (req, res) => {
