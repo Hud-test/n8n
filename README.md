@@ -39,6 +39,13 @@ npm test
 
 For development, run `npm run dev:server` and `npm run dev:web` in two terminals.
 
+To run the browser tests, build the app, then install the browser once:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
 ## Generate traffic
 
 ```bash
@@ -50,7 +57,7 @@ Add `SEED=<number>` to send the same mix of requests again. The script prints th
 ## CI
 
 GitHub Actions runs `.github/workflows/ci.yml` on each pull request and on `master`. It checks the types, builds the
-app, runs the API tests, then starts the Docker image and sends traffic to it.
+app, runs the API tests and the browser tests, then starts the Docker image and sends traffic to it.
 
 ## Deploy
 
