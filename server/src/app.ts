@@ -4,10 +4,11 @@ import type { DatabaseSync } from 'node:sqlite';
 import { setTimeout as sleep } from 'node:timers/promises';
 import express, { type ErrorRequestHandler } from 'express';
 import { MAX_ORDERS } from './db.ts';
+import { addReviewRoutes } from './reviews.ts';
 
 export const STATUSES = ['pending', 'shipped', 'delivered', 'cancelled'];
 
-class HttpError extends Error {
+export class HttpError extends Error {
   status: number;
   constructor(status: number, message: string) {
     super(message);
@@ -161,6 +162,8 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
     const order = undefined as unknown as { customer: { name: string } };
     return order.customer.name;
   });
+
+  addReviewRoutes(app, db);
 
   app.use('/api', () => {
     throw new HttpError(404, 'No such endpoint');

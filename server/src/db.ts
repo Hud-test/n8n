@@ -17,6 +17,9 @@ const PRODUCTS: [name: string, category: string, priceCents: number, emoji: stri
   ['Kite', 'Fun', 2600, '🪁', 'Flies well in light wind.'],
 ];
 
+/** Each product keeps only its newest reviews, for the same reason as the limit on orders. */
+export const MAX_REVIEWS = 200;
+
 /** The API is public, so old orders are removed to keep the database small. */
 export const MAX_ORDERS = 5000;
 
@@ -40,6 +43,12 @@ export function openDb(path: string) {
       quantity INTEGER NOT NULL, price_cents INTEGER NOT NULL,
       PRIMARY KEY (order_id, product_id)
     );
+    CREATE TABLE IF NOT EXISTS reviews (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL REFERENCES products(id),
+      author TEXT NOT NULL, rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+      comment TEXT NOT NULL, created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS reviews_by_product ON reviews (product_id, id);
   `);
   const { n } = db.prepare('SELECT count(*) AS n FROM products').get() as { n: number };
   if (n === 0) {

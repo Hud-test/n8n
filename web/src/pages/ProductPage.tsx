@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { money, type Product, useApi } from '../api';
+import { Reviews } from '../Reviews';
 
 export function ProductPage({ onAdd }: { onAdd: (id: number) => void }) {
   const { id } = useParams();
@@ -21,6 +22,7 @@ export function ProductPage({ onAdd }: { onAdd: (id: number) => void }) {
           </div>
         </div>
       </article>
+      <Reviews key={product.id} productId={product.id} />
     </>
   );
 }
