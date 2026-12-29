@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { AddButton } from '../AddButton';
 import { money, type Product, useApi } from '../api';
 
 const CATEGORIES = ['Kitchen', 'Office', 'Outdoor', 'Fun'];
@@ -30,7 +31,7 @@ export function Products({ onAdd }: { onAdd: (id: number) => void }) {
             <p className="muted">{p.category}</p>
             <div className="row between">
               <strong>{money(p.price_cents)}</strong>
-              <button aria-label={`Add ${p.name} to cart`} onClick={() => onAdd(p.id)}>Add</button>
+              <AddButton label={`Add ${p.name} to cart`} onAdd={() => onAdd(p.id)}>Add</AddButton>
             </div>
           </article>
         ))}
