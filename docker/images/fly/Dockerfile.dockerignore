@@ -1,0 +1,10 @@
+# This replaces the root .dockerignore, which excludes the source code.
+.git
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+**/*.log
+**/.env
+**/.env.local
+compiled
