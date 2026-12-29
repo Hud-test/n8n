@@ -15,6 +15,12 @@ class HttpError extends Error {
   }
 }
 
+const PRODUCT_SORTS: Record<string, string> = {
+  name: 'name',
+  'price-asc': 'price_cents, name',
+  'price-desc': 'price_cents DESC, name',
+};
+
 function parseItems(value: unknown): Map<number, number> {
   if (!Array.isArray(value) || value.length === 0 || value.length > 20) {
     throw new HttpError(400, 'items must be a list of 1 to 20 entries');
@@ -74,11 +80,15 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
   app.get('/api/products', (req, res) => {
     const search = typeof req.query.q === 'string' ? req.query.q : '';
     const category = typeof req.query.category === 'string' ? req.query.category : '';
+    const sort = typeof req.query.sort === 'string' ? req.query.sort : 'name';
+    if (!Object.hasOwn(PRODUCT_SORTS, sort)) {
+      throw new HttpError(400, `sort must be one of: ${Object.keys(PRODUCT_SORTS).join(', ')}`);
+    }
     res.json(
       db
         .prepare(
           `SELECT * FROM products
-           WHERE instr(lower(name), lower(?)) > 0 AND (? = '' OR category = ?) ORDER BY name`,
+           WHERE instr(lower(name), lower(?)) > 0 AND (? = '' OR category = ?) ORDER BY ${PRODUCT_SORTS[sort]}`,
         )
         .all(search, category, category),
     );

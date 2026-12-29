@@ -7,7 +7,8 @@ const CATEGORIES = ['Kitchen', 'Office', 'Outdoor', 'Fun'];
 export function Products({ onAdd }: { onAdd: (id: number) => void }) {
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('');
-  const { data, error } = useApi<Product[]>(`/products?${new URLSearchParams({ q, category })}`);
+  const [sort, setSort] = useState('name');
+  const { data, error } = useApi<Product[]>(`/products?${new URLSearchParams({ q, category, sort })}`);
   return (
     <>
       <h1>Products</h1>
@@ -16,6 +17,11 @@ export function Products({ onAdd }: { onAdd: (id: number) => void }) {
         <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">All categories</option>
           {CATEGORIES.map((name) => <option key={name}>{name}</option>)}
+        </select>
+        <select aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="name">Name</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
         </select>
       </div>
       {error && <p className="error">{error}</p>}

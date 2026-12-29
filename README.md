@@ -8,7 +8,7 @@ There is no login. Everyone with the link can create and change orders, so do no
 | Endpoint | What it does |
 | --- | --- |
 | `GET /api/health` | Health check |
-| `GET /api/products?q=&category=` | List, search and filter products |
+| `GET /api/products?q=&category=&sort=` | List, search, filter and sort products (`name`, `price-asc`, `price-desc`) |
 | `GET /api/products/:id` | One product |
 | `GET /api/orders` | Latest 50 orders |
 | `GET /api/orders/:id` | One order with its items |
