@@ -15,7 +15,9 @@ export function Orders() {
   const message = error || updateError;
   return (
     <>
-      <div className="row between"><h1>Orders</h1><button onClick={reload}>Refresh</button></div>
+      <div className="row between"><h1>Orders</h1>
+        <div className="row"><a className="button" href="/api/orders.csv" download>Export CSV</a><button onClick={reload}>Refresh</button></div>
+      </div>
       {message && <p className="error">{message}</p>}
       {data?.length === 0 && <p>There are no orders yet.</p>}
       {!!data?.length && (

@@ -160,6 +160,18 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
     res.json(getOrder(id));
   });
 
+  app.get('/api/orders.csv', (_req, res) => {
+    const rows = db.prepare('SELECT id, customer, status, total_cents, created_at FROM orders ORDER BY id').all();
+    const cell = (value: unknown) => {
+      let text = String(value);
+      // A spreadsheet runs text that starts with these characters as a formula.
+      if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+      return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    };
+    const lines = rows.map((row) => Object.values(row).map(cell).join(','));
+    res.attachment('orders.csv').send(['id,customer,status,total_cents,created_at', ...lines, ''].join('\r\n'));
+  });
+
   app.get('/api/stats', (_req, res) => {
     const totals = db
       .prepare(
