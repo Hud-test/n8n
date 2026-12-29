@@ -197,6 +197,12 @@ function isWeekend(date: Date | DateTime): boolean {
 	return WEEKEND_DAYS.includes(weekday);
 }
 
+function isToday(date: Date | DateTime): boolean {
+	const dateTime = isDateTime(date) ? date : DateTime.fromJSDate(date);
+	// hasSame() compares local times, so both must be in the same zone.
+	return dateTime.hasSame(DateTime.now().setZone(dateTime.zone), 'day');
+}
+
 function minus(
 	date: Date | DateTime,
 	args: [DurationLike] | [number, DurationUnit],
@@ -321,6 +327,18 @@ isWeekend.doc = {
 	description: 'Checks if the Date falls on a Saturday or Sunday.',
 	section: 'query',
 	docURL: 'https://docs.n8n.io/build/work-with-data/transform-data/expression-reference/datetime',
+};
+
+isToday.doc = {
+	name: 'isToday',
+	returnType: 'boolean',
+	description:
+		'Returns <code>true</code> if the DateTime is on the current day, in the time zone of the DateTime',
+	section: 'query',
+	examples: [
+		{ example: '$now.isToday()', evaluated: 'true' },
+		{ example: "$now.minus(1, 'days').isToday()", evaluated: 'false' },
+	],
 };
 
 beginningOf.doc = {
@@ -628,6 +646,7 @@ export const dateExtensions: ExtensionMap = {
 		isDst,
 		isInLast,
 		isWeekend,
+		isToday,
 		minus,
 		plus,
 		format,

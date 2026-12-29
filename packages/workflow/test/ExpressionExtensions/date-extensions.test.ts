@@ -17,6 +17,40 @@ describe('Data Transformation Functions', () => {
 			expect(evaluate('={{ DateTime.local(2023, 1, 23).isWeekend() }}')).toBe(false);
 		});
 
+		describe('.isToday()', () => {
+			beforeEach(() => {
+				vi.useFakeTimers({ now: new Date('2024-06-15T12:00:00Z'), toFake: ['Date'] });
+			});
+
+			afterEach(() => {
+				vi.useRealTimers();
+			});
+
+			const isToday = (date: Date | DateTime) => dateExtensions.functions.isToday(date, []);
+
+			test.each([
+				['2024-06-15T00:00:00Z', true],
+				['2024-06-15T23:59:59Z', true],
+				['2024-06-14T23:59:59Z', false],
+				['2024-06-16T00:00:00Z', false],
+				['2023-06-15T12:00:00Z', false],
+			])('should check %s in UTC', (iso, expected) => {
+				expect(isToday(DateTime.fromISO(iso, { zone: 'utc' }))).toBe(expected);
+			});
+
+			test('should use the time zone of the DateTime', () => {
+				// 12:00 UTC is 02:00 on June 16 in Kiritimati.
+				const zone = 'Pacific/Kiritimati';
+				expect(isToday(DateTime.fromISO('2024-06-16T00:30:00', { zone }))).toBe(true);
+				expect(isToday(DateTime.fromISO('2024-06-15T23:30:00', { zone }))).toBe(false);
+			});
+
+			test('should accept a JavaScript Date', () => {
+				expect(isToday(new Date())).toBe(true);
+				expect(isToday(new Date('2020-01-01T12:00:00Z'))).toBe(false);
+			});
+		});
+
 		describe('.beginningOf', () => {
 			test('.beginningOf("week") should work correctly on a date', () => {
 				const result = asDateTime(
