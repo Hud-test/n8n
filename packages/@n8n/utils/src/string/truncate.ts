@@ -1,5 +1,9 @@
-export const truncate = (text: string, length = 30): string =>
-	text.length > length ? text.slice(0, length) + '...' : text;
+export const truncate = (text: string, length = 30): string => {
+	if (text.length <= length) return text;
+	// Do not cut between the two halves of a surrogate pair, such as an emoji
+	const endsInPair = /[\uD800-\uDBFF]/.test(text.charAt(length - 1));
+	return text.slice(0, endsInPair ? length - 1 : length) + '...';
+};
 
 /**
  * Replace part of given text with ellipsis following the rules below:
