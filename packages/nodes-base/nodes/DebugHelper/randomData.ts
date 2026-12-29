@@ -99,3 +99,33 @@ export function generateLocation() {
 export function generateVersion() {
 	return { version: semver() };
 }
+
+const COMPANY_SUFFIXES = ['Inc', 'LLC', 'Ltd', 'GmbH', 'Group'];
+const INDUSTRIES = ['Finance', 'Healthcare', 'Logistics', 'Manufacturing', 'Retail', 'Software'];
+
+function pick(values: string[]) {
+	return values[number({ min: 0, max: values.length - 1, float: false })];
+}
+
+export function generateCompany() {
+	return {
+		name: `${lastName()} ${pick(COMPANY_SUFFIXES)}`,
+		industry: pick(INDUSTRIES),
+		employees: number({ min: 1, max: 10000, float: false }),
+	};
+}
+
+const SECONDS_PER_YEAR = 365 * 24 * 60 * 60;
+
+/** A random time in the last year. */
+export function generateDate() {
+	const secondsAgo = number({ min: 0, max: SECONDS_PER_YEAR, float: false });
+	return { date: new Date(Date.now() - secondsAgo * 1000).toISOString() };
+}
+
+/** Uses the 555-01xx range, which is reserved for fictional numbers. */
+export function generatePhoneNumber() {
+	const area = number({ min: 201, max: 989, float: false });
+	const line = number({ min: 0, max: 99, float: false }).toString().padStart(2, '0');
+	return { phoneNumber: `+1-${area}-555-01${line}` };
+}
