@@ -11,6 +11,10 @@ describe('formatBytes', () => {
 		[1024 * 1024 - 1, '1024KB'],
 		[1024 * 1024, '1MB'],
 		[5 * 1024 * 1024, '5MB'],
+		[1000 * 1024 * 1024, '1000MB'],
+		[1024 * 1024 * 1024, '1GB'],
+		[1536 * 1024 * 1024, '1.5GB'],
+		[20 * 1024 * 1024 * 1024, '20GB'],
 	])('formats %i bytes as %s', (input, expected) => {
 		expect(formatBytes(input)).toBe(expected);
 	});
