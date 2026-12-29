@@ -210,6 +210,46 @@ function chunk(value: unknown[], extraArgs: number[]) {
 	return chunks;
 }
 
+function collectByField(
+	value: unknown[],
+	extraArgs: string[],
+	fnName: string,
+): Map<string, unknown[]> {
+	const [field] = extraArgs;
+	if (typeof field !== 'string' || field === '') {
+		throw new ExpressionExtensionError(
+			`${fnName}(): expected a field name, e.g. .${fnName}("status")`,
+		);
+	}
+	const groups = new Map<string, unknown[]>();
+	for (const element of value) {
+		if (typeof element !== 'object' || element === null || !hasReadableField(element, field)) {
+			continue;
+		}
+		const key = String((element as Record<string, unknown>)[field]);
+		const group = groups.get(key);
+		if (group) group.push(element);
+		else groups.set(key, [element]);
+	}
+	return groups;
+}
+
+function groupBy(value: unknown[], extraArgs: string[]): object {
+	const result: Record<string, unknown> = {};
+	for (const [key, group] of collectByField(value, extraArgs, 'groupBy')) {
+		defineField(result, key, group);
+	}
+	return result;
+}
+
+function countBy(value: unknown[], extraArgs: string[]): object {
+	const result: Record<string, unknown> = {};
+	for (const [key, group] of collectByField(value, extraArgs, 'countBy')) {
+		defineField(result, key, group.length);
+	}
+	return result;
+}
+
 function renameKeys(value: unknown[], extraArgs: string[]): unknown[] {
 	if (extraArgs.length === 0 || extraArgs.length % 2 !== 0) {
 		throw new ExpressionExtensionError(
@@ -501,6 +541,50 @@ sum.doc = {
 	returnType: 'number',
 	docURL:
 		'https://docs.n8n.io/build/work-with-data/transform-data/expression-reference/array#arraysum',
+};
+
+groupBy.doc = {
+	name: 'groupBy',
+	description:
+		"Groups the Objects in the array by the value of a field. Returns an Object with one array for each value. Ignores elements that aren't Objects or don't have the field.",
+	examples: [
+		{
+			example:
+				"[{ name: 'Nathan', city: 'Berlin' }, { name: 'Jan', city: 'Paris' }].groupBy('city')",
+			evaluated:
+				"{ Berlin: [{ name: 'Nathan', city: 'Berlin' }], Paris: [{ name: 'Jan', city: 'Paris' }] }",
+		},
+	],
+	returnType: 'Object',
+	args: [
+		{
+			name: 'field',
+			optional: false,
+			description: 'The name of the field to group by',
+			type: 'string',
+		},
+	],
+};
+
+countBy.doc = {
+	name: 'countBy',
+	description:
+		"Counts the Objects in the array for each value of a field. Ignores elements that aren't Objects or don't have the field.",
+	examples: [
+		{
+			example: "[{ city: 'Berlin' }, { city: 'Paris' }, { city: 'Berlin' }].countBy('city')",
+			evaluated: '{ Berlin: 2, Paris: 1 }',
+		},
+	],
+	returnType: 'Object',
+	args: [
+		{
+			name: 'field',
+			optional: false,
+			description: 'The name of the field to count by',
+			type: 'string',
+		},
+	],
 };
 
 chunk.doc = {
@@ -796,6 +880,8 @@ export const arrayExtensions: ExtensionMap = {
 		compact,
 		smartJoin,
 		chunk,
+		groupBy,
+		countBy,
 		renameKeys,
 		merge,
 		mergeIntoObject,
