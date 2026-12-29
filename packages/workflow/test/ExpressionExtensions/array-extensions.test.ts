@@ -494,5 +494,48 @@ describe('Data Transformation Functions', () => {
 				expect(arrayExtensions.functions.toDateTime.doc).toBeUndefined();
 			});
 		});
+
+		describe('.groupBy() and .countBy()', () => {
+			const people =
+				"[{ n: 1, city: 'Berlin' }, { n: 2, city: 'Paris' }, { n: 3, city: 'Berlin' }]";
+
+			test('should group and count by the value of a field', () => {
+				expect(evaluate(`={{ ${people}.groupBy('city') }}`)).toEqual({
+					Berlin: [
+						{ n: 1, city: 'Berlin' },
+						{ n: 3, city: 'Berlin' },
+					],
+					Paris: [{ n: 2, city: 'Paris' }],
+				});
+				expect(evaluate(`={{ ${people}.countBy('city') }}`)).toEqual({ Berlin: 2, Paris: 1 });
+			});
+
+			test('should use the text of values that are not strings', () => {
+				expect(evaluate('={{ [{ a: 1 }, { a: true }, { a: null }].countBy("a") }}')).toEqual({
+					'1': 1,
+					true: 1,
+					null: 1,
+				});
+			});
+
+			test('should ignore elements without the field', () => {
+				expect(evaluate('={{ [1, null, "a", {}, { a: "x" }].countBy("a") }}')).toEqual({ x: 1 });
+			});
+
+			test('should keep values that are names of inherited properties', () => {
+				const result = arrayExtensions.functions.countBy(
+					[{ a: '__proto__' }, { a: 'toString' }],
+					['a'],
+				) as object;
+				expect(Object.entries(result)).toEqual([
+					['__proto__', 1],
+					['toString', 1],
+				]);
+			});
+
+			test.each(['groupBy', 'countBy'])('.%s() should throw without a field name', (name) => {
+				expect(() => evaluate(`={{ [{ a: 1 }].${name}() }}`)).toThrow(`${name}()`);
+			});
+		});
 	});
 });
