@@ -47,21 +47,21 @@ export async function hackerNewsApiRequestAllItems(
 	endpoint: RequestPath,
 	qs: IDataObject,
 ): Promise<any> {
-	qs.hitsPerPage = 100;
-
 	const returnData: IDataObject[] = [];
 
 	let responseData;
-	let itemsReceived = 0;
+	let page = 0;
 
 	do {
-		responseData = await hackerNewsApiRequest.call(this, method, endpoint, qs);
-		returnData.push.apply(returnData, responseData.hits as IDataObject[]);
-
-		if (returnData !== undefined) {
-			itemsReceived += returnData.length;
-		}
-	} while (responseData.nbHits > itemsReceived);
+		responseData = await hackerNewsApiRequest.call(this, method, endpoint, {
+			...qs,
+			hitsPerPage: 100,
+			// The API starts at page 0
+			...(page > 0 && { page }),
+		});
+		returnData.push(...(responseData.hits as IDataObject[]));
+		page++;
+	} while (responseData.hits.length > 0 && page < (responseData.nbPages ?? 0));
 
 	return returnData;
 }
