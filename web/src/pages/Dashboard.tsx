@@ -18,7 +18,7 @@ export function Dashboard() {
         <div className="card"><p className="muted">Orders</p><strong className="big">{data.orders}</strong></div>
         <div className="card"><p className="muted">Revenue</p><strong className="big">{money(data.revenue_cents)}</strong></div>
         {data.byStatus.map((s) => (
-          <div className="card" key={s.status}><p className="muted">{s.status}</p><strong className="big">{s.count}</strong></div>
+          <div className="card" key={s.status}><p className="muted status">{s.status}</p><strong className="big">{s.count}</strong></div>
         ))}
       </div>
       <h2>Best sellers</h2>
