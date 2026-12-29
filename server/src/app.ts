@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
@@ -36,13 +37,21 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
   const app = express();
   app.disable('x-powered-by');
 
+  app.use((req, res, next) => {
+    const received = req.get('X-Request-Id') ?? '';
+    res.locals.requestId = /^[\w-]{1,64}$/.test(received) ? received : randomUUID();
+    res.set('X-Request-Id', res.locals.requestId);
+    next();
+  });
+
   if (options.log) {
     app.use((req, res, next) => {
       const start = performance.now();
       const path = req.path;
       res.on('finish', () => {
         const ms = Math.round(performance.now() - start);
-        console.log(JSON.stringify({ time: new Date().toISOString(), method: req.method, path, status: res.statusCode, ms }));
+        const { requestId } = res.locals;
+        console.log(JSON.stringify({ time: new Date().toISOString(), requestId, method: req.method, path, status: res.statusCode, ms }));
       });
       next();
     });
@@ -174,8 +183,9 @@ export function createApp(db: DatabaseSync, options: { webDir?: string; log?: bo
 
   const onError: ErrorRequestHandler = (error, _req, res, _next) => {
     const status = error.status ?? 500;
-    if (status >= 500) console.error(error);
-    res.status(status).json({ error: status >= 500 ? 'Internal server error' : error.message });
+    const { requestId } = res.locals;
+    if (status >= 500) console.error(`Request ${requestId} failed`, error);
+    res.status(status).json({ error: status >= 500 ? 'Internal server error' : error.message, requestId });
   };
   app.use(onError);
   return app;

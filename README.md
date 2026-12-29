@@ -18,6 +18,8 @@ There is no login. Everyone with the link can create and change orders, so do no
 | `GET /api/lab/slow?ms=1000` | Waits before it answers (5 seconds at most) |
 | `GET /api/lab/error` | Always fails with a 500 |
 
+Each response has an `X-Request-Id` header. The same ID is in the server log and in error responses.
+
 ## Run it
 
 Needs Node 24 or newer.
