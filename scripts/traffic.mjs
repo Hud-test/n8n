@@ -1,9 +1,19 @@
-// Sends mixed traffic to the shop. Settings: BASE_URL, RPS (max 50), DURATION (seconds).
+// Sends mixed traffic to the shop. Settings: BASE_URL, RPS (max 50), DURATION (seconds),
+// SEED (a whole number: the same seed sends the same mix of requests).
 const base = (process.env.BASE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const rps = Math.min(Math.max(Number(process.env.RPS) || 5, 0.1), 50);
 const duration = Math.max(Number(process.env.DURATION) || 60, 1);
 
-const random = (n) => Math.floor(Math.random() * n);
+const seed = Number.parseInt(process.env.SEED ?? '', 10) || Math.floor(Math.random() * 2 ** 31);
+let state = seed;
+// Mulberry32, a small random number generator that accepts a seed.
+function next() {
+  state = (state + 0x6d2b79f5) | 0;
+  let t = Math.imul(state ^ (state >>> 15), 1 | state);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+}
+const random = (n) => Math.floor(next() * n);
 const pick = (list) => list[random(list.length)];
 let lastOrderId = 0;
 
@@ -59,7 +69,7 @@ async function send() {
 }
 
 const count = Math.round(rps * duration);
-console.log(`Sending ${count} requests to ${base} (${rps} per second)`);
+console.log(`Sending ${count} requests to ${base} (${rps} per second, seed ${seed})`);
 const start = performance.now();
 const pending = [];
 for (let i = 0; i < count; i++) {
