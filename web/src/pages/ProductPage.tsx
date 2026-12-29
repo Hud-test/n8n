@@ -3,7 +3,9 @@ import { AddButton } from '../AddButton';
 import { money, type Product, useApi } from '../api';
 import { Reviews } from '../Reviews';
 
-export function ProductPage({ onAdd }: { onAdd: (id: number) => void }) {
+interface Props { onAdd: (id: number) => void; wishlist: number[]; onToggleWishlist: (id: number) => void }
+
+export function ProductPage({ onAdd, wishlist, onToggleWishlist }: Props) {
   const { id } = useParams();
   const { data: product, error } = useApi<Product>(`/products/${id}`);
   if (error) return <p className="error">{error}</p>;
@@ -20,6 +22,9 @@ export function ProductPage({ onAdd }: { onAdd: (id: number) => void }) {
           <div className="row">
             <strong>{money(product.price_cents)}</strong>
             <AddButton onAdd={() => onAdd(product.id)}>Add to cart</AddButton>
+            <button className="secondary" aria-pressed={wishlist.includes(product.id)} onClick={() => onToggleWishlist(product.id)}>
+              {wishlist.includes(product.id) ? '♥ Saved' : '♡ Save'}
+            </button>
           </div>
         </div>
       </article>

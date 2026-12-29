@@ -3,7 +3,7 @@
 A small full-stack app for trying out developer tools: a React frontend, an Express API, and a SQLite database.
 There is no login. Everyone with the link can create and change orders, so do not enter real data.
 
-**Pages:** `/` (products), `/products/:id`, `/cart`, `/orders`, `/orders/:id`, `/dashboard`, `/lab` (slow requests, errors and crashes on purpose)
+**Pages:** `/` (products), `/products/:id`, `/cart`, `/wishlist`, `/orders`, `/orders/:id`, `/dashboard`, `/lab` (slow requests, errors and crashes on purpose)
 
 | Endpoint | What it does |
 | --- | --- |
