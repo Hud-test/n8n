@@ -63,6 +63,13 @@ app, runs the API tests and the browser tests, then starts the Docker image and 
 
 Fly.io builds the `Dockerfile` with the settings in `fly.toml`. The app keeps its first name, `n8n-srfrzg`.
 
+## Hud
+
+The server reports to [Hud](https://docs.hud.io) as the service `demo-shop`. `hud-init.js` loads it before the app, in
+`npm start` and in the Docker image. Set `HUD_KEY` to a key from https://www.app.hud.io/api-keys (one for each
+environment). Without a key, Hud turns itself off and the app runs as usual. `npm run dev:server` does not load Hud,
+because Hud does not support TypeScript that Node runs directly.
+
 ## Project structure
 
 | Path | Contents |
