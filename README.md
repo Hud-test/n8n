@@ -15,6 +15,7 @@ There is no login. Everyone with the link can create and change orders, so do no
 | `POST /api/orders` | Create an order: `{ "customer": "Ada", "items": [{ "productId": 1, "quantity": 2 }] }` |
 | `PATCH /api/orders/:id` | Change the status: `{ "status": "shipped" }` |
 | `GET /api/stats` | Totals and best sellers |
+| `GET /api/stats/daily?days=14` | Orders and revenue for each day, in UTC (90 days at most) |
 | `GET /api/lab/slow?ms=1000` | Waits before it answers (5 seconds at most) |
 | `GET /api/lab/error` | Always fails with a 500 |
 
