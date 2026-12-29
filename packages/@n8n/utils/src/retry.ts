@@ -10,7 +10,8 @@ type RetryFn = () => boolean | Promise<boolean>;
  * @param backoff - The backoff strategy to use: 'linear', 'exponential', or null.
  * @returns {Promise<boolean>} - A promise that resolves to:
  *   - true: If the function returns true before reaching maxRetries.
- *   - false: If the function never returns true or if an error occurs.
+ *   - false: If the function never returns true.
+ * @throws The error of `fn`, if it throws. There is no retry after an error.
  */
 export async function retry(
 	fn: RetryFn,
