@@ -35,7 +35,10 @@ export function Cart({ cart, setQuantity, clear }: Props) {
 
   return (
     <>
-      <h1>Cart</h1>
+      <div className="row between">
+        <h1>Cart</h1>
+        <button className="danger" onClick={clear}>Empty cart</button>
+      </div>
       <div className="scroll"><table>
         <thead><tr><th>Product</th><th>Quantity</th><th className="num">Price</th></tr></thead>
         <tbody>
