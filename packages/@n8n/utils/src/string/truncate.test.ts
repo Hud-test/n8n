@@ -12,6 +12,15 @@ describe('truncate', () => {
 			'This is a very long text ...',
 		);
 	});
+
+	it('should not cut an emoji in two', () => {
+		expect(truncate('abc👍def', 4)).toBe('abc...');
+		expect(truncate('abc👍def', 5)).toBe('abc👍...');
+	});
+
+	it('should handle a length of zero', () => {
+		expect(truncate('👍', 0)).toBe('...');
+	});
 });
 
 describe(truncateBeforeLast, () => {
