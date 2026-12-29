@@ -80,7 +80,8 @@ export const sanitizeFilename = (
 
 	// Truncate if too long
 	if (baseName.length > maxLength) {
-		baseName = baseName.slice(0, maxLength);
+		// The cut can leave a dot or a space at the end
+		baseName = baseName.slice(0, maxLength).replace(LEADING_TRAILING_DOTS_SPACES_REGEX, '');
 	}
 
 	return baseName;

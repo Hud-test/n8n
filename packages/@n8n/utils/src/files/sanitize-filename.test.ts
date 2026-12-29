@@ -92,4 +92,10 @@ describe('sanitizeFilename', () => {
 		expect(sanitizeFilename('वर्कफ्लो:العمل')).toBe('वर्कफ्लो_العمل');
 		expect(sanitizeFilename('프로세스|процесс')).toBe('프로세스_процесс');
 	});
+
+	it('should not end with a dot or a space after truncation', () => {
+		expect(sanitizeFilename('hello world', 6)).toBe('hello');
+		expect(sanitizeFilename('hello. world', 7)).toBe('hello');
+		expect(sanitizeFilename('hello world', 7)).toBe('hello w');
+	});
 });
