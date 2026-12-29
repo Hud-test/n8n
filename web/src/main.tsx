@@ -7,6 +7,7 @@ import { Lab } from './pages/Lab';
 import { Orders } from './pages/Orders';
 import { ProductPage } from './pages/ProductPage';
 import { Products } from './pages/Products';
+import { PageTitle } from './PageTitle';
 import './style.css';
 
 function loadCart(): CartItems {
@@ -27,6 +28,7 @@ function App() {
 
   return (
     <>
+      <PageTitle />
       <header>
         <NavLink to="/" className="brand">🛒 Demo Shop</NavLink>
         <nav>
